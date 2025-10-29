@@ -1,0 +1,31 @@
+<launch>
+    <!-- 定义两个可传入参数 $1 和 $2 -->
+    <arg name="vechicle_type" default="iris"/>
+    <arg name="vechicle_ID_A" default="0"/>
+    <arg name="vechicle_ID_B" default="1"/>
+
+    <node name="orb_slam3_stereo" pkg="ORB_SLAM3" type="Stereo" output="screen"
+          args="$(env HOME)/catkin_ws/src/ORB_SLAM3/Vocabulary/ORBvoc.txt
+                $(env HOME)/catkin_ws/src/ORB_SLAM3/Examples_old/Stereo/px4_sitl.yaml
+                true">
+
+        <remap from="/camera/left/image_raw"  to="/$(arg vechicle_type)_$(arg vechicle_ID_A)/stereo_camera/left/image_raw"/>
+        <remap from="/camera/right/image_raw" to="/$(arg vechicle_type)_$(arg vechicle_ID_A)/stereo_camera/right/image_raw"/>
+        <remap from="/orbslam3/vision_pose/pose" to="/$(arg vechicle_type)_$(arg vechicle_ID_A)/mavros_$(arg vechicle_type)_$(arg vechicle_ID_A)/vision_pose/pose"/>
+        <remap from="/orbslam3/mappoints" to="/$(arg vechicle_type)_$(arg vechicle_ID_A)/mappoints"/>
+    </node>
+
+    <node name="tf_broadcaster" pkg="multi_drone_dual" type="tf_broadcaster" output="screen"/>
+    <!-- <node name="b_orb" pkg="multi_drone_dual" type="b_orb" output="screen"/> -->
+    <node name="keyframe_pub" pkg="multi_drone_dual" type="keyframe_pub" output="screen"/>
+    <!-- <node name="keyframe_match" pkg="multi_drone_dual" type="keyframe_match" output="screen"/>
+    <node name="b_pose" pkg="multi_drone_dual" type="b_pose" output="screen"/> -->
+    
+    <!-- <node name="octomap_server_node" pkg="octomap_server" type="octomap_server_node" output="screen">
+        <param name="frame_id" value="map"/>
+        <param name="cloud_in" value="/$(arg vechicle_type)_$(arg vechicle_ID_A)/mappoints"/>
+    </node>
+    <node name="exploration_planner" pkg="multi_drone_dual" type="exploration_planner" output="screen"/>
+    <node name="A_offb" pkg="multi_drone_dual" type="A_offb" output="screen"/> -->
+
+</launch>
